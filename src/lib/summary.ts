@@ -103,5 +103,8 @@ export function invoiceText(order: Order): string {
     `Total: ${rp(s.grandTotal)}`,
     `Sudah dibayar: ${rp(s.paidTotal)}`,
     status,
+    ...(order.status === "pending_dp" && s.dpRequired > s.paidTotal
+      ? ["", `Mohon transfer DP ${trip.dp_percent}%: *${rp(s.dpRequired - s.paidTotal)}* supaya pesanan dikunci 🙏`]
+      : []),
   ].join("\n");
 }

@@ -12,7 +12,7 @@ export function CopyButton({ text, label = "Salin" }: { text: string; label?: st
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
+      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
     >
       {copied ? "Tersalin ✓" : label}
     </button>

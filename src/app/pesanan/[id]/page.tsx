@@ -6,6 +6,7 @@ import { formatRupiah } from "@/lib/fees";
 import { deliveryMethod, formatDateTime, orderItemStatus, orderStatus, paymentMethod, paymentType } from "@/lib/labels";
 import { getCustomer, getOrder, getTrip, orders } from "@/lib/mock-data";
 import { invoiceText, summarizeOrder } from "@/lib/summary";
+import { waLink } from "@/lib/whatsapp";
 
 export const dynamicParams = false;
 
@@ -35,6 +36,7 @@ export default async function OrderPage(props: PageProps<"/pesanan/[id]">) {
   const c = getCustomer(order.customer_id);
   const s = summarizeOrder(order, trip);
   const invoice = invoiceText(order);
+  const wa = waLink(c.phone, invoice);
 
   return (
     <>
@@ -128,10 +130,27 @@ export default async function OrderPage(props: PageProps<"/pesanan/[id]">) {
           </Card>
 
           <Card className="flex flex-col gap-3 p-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-medium">Pesan tagihan WhatsApp</span>
-              <CopyButton text={invoice} />
+              <div className="flex gap-2">
+                <CopyButton text={invoice} />
+                {wa ? (
+                  <a
+                    href={wa}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg bg-[#25D366] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#1ebe5b]"
+                  >
+                    Kirim ke WA ↗
+                  </a>
+                ) : (
+                  <span className="rounded-lg bg-zinc-100 px-3 py-1.5 text-sm text-zinc-400 dark:bg-zinc-800" title="Nomor WA pemesan belum terdaftar atau tidak valid">
+                    Nomor WA tidak ada
+                  </span>
+                )}
+              </div>
             </div>
+            <div className="text-xs text-zinc-500">Dikirim ke {c.phone || "–"} ({c.name})</div>
             <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-zinc-50 p-3 font-sans text-xs leading-relaxed dark:bg-zinc-950">{invoice}</pre>
           </Card>
         </aside>
