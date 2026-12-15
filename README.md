@@ -4,12 +4,17 @@ Aplikasi untuk mengelola **Open Jastip lokal**: jasa titip dari mall, event/baza
 
 Riset & keputusan desain: [docs/research.md](docs/research.md).
 
+**Prototype (data contoh):** https://mansyur007.github.io/jastip/
+
 ## Stack
 
 - [Next.js 16](https://nextjs.org) (App Router, TypeScript, Tailwind CSS v4)
-- [Supabase](https://supabase.com) (Postgres + Auth + Storage), via `@supabase/ssr`
+- [Supabase](https://supabase.com) (Postgres + Auth + Storage), via `@supabase/ssr` (client di browser)
+- Static export (`output: "export"`) → GitHub Pages lewat [GitHub Actions](.github/workflows/pages.yml)
 
-> Next.js 16: file `middleware` sudah diganti jadi `proxy` → lihat [src/proxy.ts](src/proxy.ts).
+> Karena di-host statis, tidak ada server Next.js: tanpa `proxy.ts`, Server Actions, atau cookies di server.
+> Data nanti diambil langsung dari browser ke Supabase, diamankan oleh RLS.
+> Saat ini UI masih memakai data contoh di [src/lib/mock-data.ts](src/lib/mock-data.ts).
 
 ## Mulai
 
@@ -27,14 +32,24 @@ Skema ada di [supabase/migrations/](supabase/migrations/).
 - **Supabase cloud**: `npx supabase link --project-ref <ref>` lalu `npx supabase db push`.
 - Generate tipe TypeScript: `npm run db:types`.
 
+### Deploy
+
+Setiap push ke `main` otomatis di-build dan di-deploy ke GitHub Pages. Untuk mencoba build statis secara lokal:
+
+```bash
+PAGES_BASE_PATH=/jastip npm run build   # hasil di out/
+```
+
 ## Struktur
 
 ```
 src/
-  app/                 # routes (App Router)
-  lib/supabase/        # client (browser), server, proxy session refresh
+  app/                 # routes: dashboard, sesi, pesanan, pelanggan
+  components/          # UI kecil (badge, card, table, nav)
+  lib/mock-data.ts     # data contoh prototype
+  lib/summary.ts       # hitung total/DP/sisa tagihan + teks tagihan WA
   lib/fees.ts          # hitung fee jastip (flat / persen / bertingkat)
-  proxy.ts             # refresh session Supabase tiap request
+  lib/supabase/        # client Supabase (browser)
 supabase/
   config.jsonc         # konfigurasi Supabase lokal
   migrations/          # skema DB + RLS
