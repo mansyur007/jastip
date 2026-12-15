@@ -1,53 +1,76 @@
-# Riset singkat: Open Jastip
+# Riset singkat: Open Jastip lokal
 
-_Dibuat 2026-12-15. Singkat, untuk arah awal; belum final._
+_Diperbarui 2026-12-15. Fokus: **pasar lokal** (dalam negeri). Ini arah awal, belum final._
 
-## Alur umum
+## Yang dimaksud jastip lokal
+
+Jastiper membeli barang di lokasi fisik dalam negeri lalu meneruskannya ke pemesan:
+
+- **Mall / tenant**: promo, diskon, barang yang tidak dijual online.
+- **Event / bazaar / pop-up**: barang terbatas dan antre, misalnya bazaar fashion, event kolektor, konser (merchandise).
+- **Outlet / pabrik**: harga outlet.
+- **Kota lain**: oleh-oleh atau produk khas daerah.
+
+Karena tidak lintas negara, **tidak ada kurs dan bea cukai**. Komponen harganya cukup harga barang, fee jastip, ongkir, dan diskon.
+
+## Alur
 
 ```
-Open PO → Pesanan masuk → DP → Close PO → Belanja → Harga final
-→ Pelunasan / refund → Packing → Kirim (resi) → Selesai
+Buka PO → Pesanan masuk → DP → Tutup PO → Belanja (hari-H)
+→ Harga final → Pelunasan / refund → Packing → Kirim / ambil → Selesai
 ```
 
-- **Open / close order**: jastiper membuka PO untuk periode tertentu (biasanya sebelum/selama trip), lalu menutupnya.
-- **DP di awal**: umum dipakai untuk mengamankan modal dan mencegah pemesan batal/kabur.
-- **Pelunasan** ditagih setelah harga aktual + kurs + fee + ongkir diketahui.
-- **Barang kosong/sold out**: perlu mekanisme refund DP atau ganti barang.
+- Event biasanya punya **jendela waktu pendek** dan **kuota per item** (siapa cepat dia dapat).
+- Di hari-H sering ada barang kosong atau harga berubah, jadi butuh status per item (terbeli/kosong/diganti) dan refund otomatis.
+- Pengiriman lokal sering memakai **kurir instan** (same-day) atau **ketemuan/ambil sendiri**, selain kurir reguler.
 
-## Pain point yang biasa diselesaikan manual (chat + spreadsheet)
+## Model fee yang umum
 
-- Rekap pesanan dari banyak chat/DM.
-- Hitung harga: `harga lokal × kurs + fee jastip (+ bea/pajak bila ada) + ongkir`.
-- Lacak siapa yang sudah DP / lunas / perlu refund.
-- Kuota barang terbatas (first come first served).
-- Rekap untuk packing & pengiriman per pemesan.
+- **Flat per item**, misalnya Rp10.000/item.
+- **Persentase** dari harga barang.
+- **Bertingkat** berdasarkan harga. Contoh dari satu jastiper: Rp10.000/item untuk barang < Rp100.000 dan Rp20.000/item di atasnya, plus diskon fee untuk ≥ 4 pcs.
 
-## Regulasi bea cukai (impor via barang bawaan penumpang)
+Skema mendukung ketiganya (`trips.fee_type`), dan bisa ditimpa per item (`items.fee_override`). Logikanya ada di `src/lib/fees.ts`.
 
-Berdasarkan PMK 34/2025 (perubahan PMK 203/PMK.04/2017, berlaku 6 Juni 2025):
+## Pain point (biasanya chat + spreadsheet)
 
-- Barang **pribadi** penumpang: bebas bea masuk & pajak impor hingga **FOB US$500 per orang per kedatangan**. Kelebihannya kena bea masuk 10% + PPN.
-- Barang **bukan pribadi** (barang titipan untuk dijual kemungkinan masuk kategori ini — perlu dikonfirmasi): bea masuk 10%, PPN 12%, PPh 22 impor 5%.
-- Barang di atas US$500 wajib dideklarasikan lewat Customs Declaration (All Indonesia).
+- Rekap pesanan dari banyak DM/WA, sering dobel atau terlewat.
+- Hitung total per pemesan setelah harga aktual keluar.
+- Lacak siapa yang sudah DP, lunas, atau perlu refund.
+- Margin tipis: ongkos transport dan waktu jastiper jarang dihitung.
+- Rekap untuk packing dan pengiriman.
 
-Implikasi untuk aplikasi: simpan **nilai FOB per item & total per trip**, beri peringatan bila melewati ambang, dan sediakan komponen biaya bea/pajak di perhitungan harga.
+## Kompetitor / referensi
 
-## Entitas data awal
+- **Lion Parcel LioJastip**: fitur auto-rekap untuk jastiper, tapi terikat ke layanan kurirnya.
+- Banyak jastiper mengunggah barang ke marketplace dengan harga yang sudah termasuk fee. Biaya layanan marketplace memotong margin.
 
-| Entitas | Field kunci |
+## Model data (lihat `supabase/migrations/`)
+
+| Tabel | Isi |
 |---|---|
-| `Trip` / Sesi | negara/kota, tanggal, open/close PO, kurs, fee default, status |
-| `Item` | nama, link/foto, harga lokal, mata uang, kuota, status (tersedia/kosong) |
-| `Customer` | nama, kontak (WA/IG), alamat |
-| `Order` | customer, trip, status, total, ongkir |
-| `OrderItem` | item, qty, harga aktual, fee, status beli |
-| `Payment` | order, jenis (DP/pelunasan/refund), nominal, bukti, waktu |
-| `Shipment` | order, kurir, resi, status |
+| `trips` | sesi Open Jastip: lokasi, tanggal, jendela PO, aturan fee, persen DP, status |
+| `items` | katalog per sesi: harga estimasi, kuota, status |
+| `customers` | pemesan: nama, WA, IG, alamat |
+| `orders` | pesanan per pemesan per sesi: status, metode kirim, ongkir |
+| `order_items` | barang dalam pesanan: qty, harga estimasi/aktual, fee, status beli |
+| `payments` | DP / pelunasan / refund, metode, bukti |
+| `shipments` | kurir, resi |
+| `order_summaries` (view) | total barang, fee, ongkir, sudah dibayar |
+
+RLS: setiap jastiper (akun auth) hanya melihat datanya sendiri.
+
+## Belum diputuskan
+
+- Form pesanan publik untuk pemesan (tanpa login)? Butuh RLS / route khusus.
+- Multi-admin per jastip (tim)?
+- Upload bukti transfer ke Supabase Storage.
+- Integrasi ongkir/kurir (API) atau cukup input manual dulu.
 
 ## Sumber
 
-- [Catat! Bawa Barang Bawaan di atas US$500 Kena Pungutan Bea Masuk — Bisnis.com](https://ekonomi.bisnis.com/read/20260102/259/1941051/catat-bawa-barang-bawaan-di-atas-us500-kena-pungutan-bea-masuk)
-- [PMK 34 Tahun 2025 — JDIH Kemenkeu](https://jdih.kemenkeu.go.id/api/download/0ffe8635-4ba7-4606-a9f8-432393519dfc/34%20Tahun%202025.pdf)
-- [Aturan baru PMK 34/2025 — Pajak.com](https://www.pajak.com/pajak/aturan-baru-pmk-34-2025-ubah-pengenaan-pajak-barang-bawaan-dari-luar-negeri/amp/)
-- [Aturan Barang Bawaan Luar Negeri Terbaru — GNFI](https://www.goodnewsfromindonesia.id/short/aturan-barang-bawaan-luar-negeri-terbaru-batas-bebas-pajak-tetap-us500)
-- [Alur pembelian — Jurnal.id](https://www.jurnal.id/id/blog/alur-pembelian-yang-harus-dilalui-untuk-aktivitas-bisnis-lebih-rapi/)
+- [Jawapos: 5 langkah belanja lewat jastip (contoh fee bertingkat)](https://www.jawapos.com/lifestyle/1909010048/5-langkah-yang-harus-diperhatikan-saat-belanja-lewat-jastip)
+- [Mojok: seminggu buka jastip](https://mojok.co/terminal/seminggu-buka-jastip-sudah-cukup-membuat-saya-pusing/)
+- [Jurnal.id: tips bisnis jastip](https://www.jurnal.id/id/blog/tips-bisnis-jastip-yang-menguntungkan-dan-contohnya/)
+- [Katadata: Lion Parcel LioJastip auto-rekap](https://katadata.co.id/amp/info/6b097a80274f3/lion-parcel-permudah-bisnis-jastip-lewat-fitur-auto-rekap-liojastip)
+- [Tokopedia: biaya layanan](https://www.tokopedia.com/help/article/biaya-layanan)
