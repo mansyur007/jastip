@@ -4,6 +4,7 @@ Aplikasi untuk mengelola **Open Jastip lokal**: jasa titip dari mall, event/baza
 
 Riset & keputusan desain: [docs/research.md](docs/research.md).
 Alur bisnis (Layer 1): [docs/business-flow.md](docs/business-flow.md).
+Riset terbuka: [docs/research-backlog.md](docs/research-backlog.md).
 
 **Prototype (data contoh):** https://mansyur007.github.io/jastip/
 
