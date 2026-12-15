@@ -14,7 +14,9 @@ Riset & keputusan desain: [docs/research.md](docs/research.md).
 
 > Karena di-host statis, tidak ada server Next.js: tanpa `proxy.ts`, Server Actions, atau cookies di server.
 > Data nanti diambil langsung dari browser ke Supabase, diamankan oleh RLS.
-> Saat ini UI masih memakai data contoh di [src/lib/mock-data.ts](src/lib/mock-data.ts).
+> Saat ini UI memakai data contoh ([src/lib/mock-data.ts](src/lib/mock-data.ts)) dan data yang dibuat
+> lewat form disimpan di **localStorage** browser ([src/lib/store.ts](src/lib/store.ts)). Semua baca/tulis
+> lewat modul itu, jadi nanti tinggal diganti ke Supabase. Tombol "Reset ke data contoh" ada di Dashboard.
 
 ## Mulai
 
@@ -44,9 +46,11 @@ PAGES_BASE_PATH=/jastip npm run build   # hasil di out/
 
 ```
 src/
-  app/                 # routes: dashboard, sesi, pesanan, pelanggan
-  components/          # UI kecil (badge, card, table, nav)
-  lib/mock-data.ts     # data contoh prototype
+  app/                 # routes: dashboard, sesi, pesanan, pelanggan (+ /baru, /detail?id=)
+  views/               # halaman (client components) yang membaca store
+  components/          # UI kecil (badge, card, table, nav, form)
+  lib/store.ts         # data prototype di localStorage (+ aksi tambah sesi/pesanan/pelanggan/pembayaran)
+  lib/mock-data.ts     # data contoh awal
   lib/summary.ts       # hitung total/DP/sisa tagihan + teks tagihan WA
   lib/fees.ts          # hitung fee jastip (flat / persen / bertingkat)
   lib/supabase/        # client Supabase (browser)

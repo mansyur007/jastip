@@ -20,6 +20,7 @@ export type PaymentMethod = "transfer" | "qris" | "ewallet" | "cash";
 export type Trip = {
   id: string;
   title: string;
+  code_prefix: string; // awalan kode pesanan, mis. "GI" → GI-001
   source_type: SourceType;
   location: string;
   trip_date: string;
