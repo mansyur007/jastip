@@ -3,6 +3,7 @@
 Aplikasi untuk mengelola **Open Jastip lokal**: jasa titip dari mall, event/bazaar, outlet, atau kota lain di dalam negeri. Mencakup buka PO, rekap pesanan, DP, pelunasan/refund, sampai pengiriman.
 
 Riset & keputusan desain: [docs/research.md](docs/research.md).
+Alur bisnis (Layer 1): [docs/business-flow.md](docs/business-flow.md).
 
 **Prototype (data contoh):** https://mansyur007.github.io/jastip/
 
