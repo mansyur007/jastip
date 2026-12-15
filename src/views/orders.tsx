@@ -2,12 +2,44 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { StatusBadge, Table, td, tdNum } from "@/components/ui";
+import { PageHeader, StatusBadge, Table, td, tdNum } from "@/components/ui";
 import { formatRupiah } from "@/lib/fees";
+import { buttonClass } from "@/components/form";
 import { orderStatus } from "@/lib/labels";
+import { orderHref } from "@/lib/routes";
+import { customerOf, tripOf, useDB } from "@/lib/store";
+import { summarizeOrder } from "@/lib/summary";
 import type { OrderStatus } from "@/lib/types";
 
-export type OrderRow = {
+export function OrdersView() {
+  const db = useDB();
+  const rows: OrderRow[] = [...db.orders]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .map((o) => {
+      const trip = tripOf(db, o.trip_id)!;
+      const s = summarizeOrder(o, trip);
+      return {
+        id: o.id,
+        code: o.code,
+        customer: customerOf(db, o.customer_id)?.name ?? "?",
+        trip: trip.title,
+        status: o.status,
+        total: s.grandTotal,
+        balance: s.balance,
+      };
+    });
+
+  return (
+    <>
+      <PageHeader title="Pesanan" subtitle="Semua pesanan dari semua sesi.">
+        <Link href="/pesanan/baru/" className={buttonClass()}>+ Pesanan</Link>
+      </PageHeader>
+      <OrdersTable rows={rows} />
+    </>
+  );
+}
+
+type OrderRow = {
   id: string;
   code: string;
   customer: string;
@@ -27,7 +59,7 @@ const filters: { key: "all" | OrderStatus; label: string }[] = [
   { key: "done", label: "Selesai" },
 ];
 
-export function OrdersTable({ rows }: { rows: OrderRow[] }) {
+function OrdersTable({ rows }: { rows: OrderRow[] }) {
   const [filter, setFilter] = useState<(typeof filters)[number]["key"]>("all");
   const shown = filter === "all" ? rows : rows.filter((r) => r.status === filter);
 
@@ -54,7 +86,7 @@ export function OrdersTable({ rows }: { rows: OrderRow[] }) {
       <Table head={["Kode", "Pemesan", "Sesi", "Status", "Total", "Sisa"]} right={[4, 5]}>
         {shown.map((r) => (
           <tr key={r.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
-            <td className={td}><Link href={`/pesanan/${r.id}/`} className="font-medium hover:underline">{r.code}</Link></td>
+            <td className={td}><Link href={orderHref(r.id)} className="font-medium hover:underline">{r.code}</Link></td>
             <td className={td}>{r.customer}</td>
             <td className={`${td} text-zinc-500`}>{r.trip}</td>
             <td className={td}><StatusBadge value={r.status} map={orderStatus} /></td>

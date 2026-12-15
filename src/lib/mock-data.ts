@@ -5,6 +5,7 @@ import type { Customer, Item, Order, OrderItem, Trip } from "./types";
 export const trips: Trip[] = [
   {
     id: "gi-midnight",
+    code_prefix: "GI",
     title: "Midnight Sale Grand Indonesia",
     source_type: "mall",
     location: "Grand Indonesia, Jakarta",
@@ -24,6 +25,7 @@ export const trips: Trip[] = [
   },
   {
     id: "bandung-oleh",
+    code_prefix: "BDG",
     title: "Oleh-oleh Bandung",
     source_type: "kota_lain",
     location: "Bandung",
@@ -40,6 +42,7 @@ export const trips: Trip[] = [
   },
   {
     id: "popup-blokm",
+    code_prefix: "BLM",
     title: "Pop-up Store Blok M",
     source_type: "event",
     location: "Blok M Square, Jakarta",
@@ -169,10 +172,4 @@ export const orders: Order[] = [
   },
 ];
 
-// ---------- Selectors ----------
-export const getTrip = (id: string) => trips.find((t) => t.id === id);
-export const getCustomer = (id: string) => customers.find((c) => c.id === id)!;
-export const getOrder = (id: string) => orders.find((o) => o.id === id);
-export const itemsOfTrip = (tripId: string) => items.filter((i) => i.trip_id === tripId);
-export const ordersOfTrip = (tripId: string) => orders.filter((o) => o.trip_id === tripId);
-export const ordersOfCustomer = (customerId: string) => orders.filter((o) => o.customer_id === customerId);
+export const seed = { trips, items, customers, orders };
